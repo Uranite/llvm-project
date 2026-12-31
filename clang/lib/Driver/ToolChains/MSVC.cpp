@@ -358,6 +358,10 @@ void visualstudio::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   if (Linker.equals_insensitive("lld"))
     Linker = "lld-link";
 
+  // mold's COFF driver is installed as mold-link.
+  if (Linker.equals_insensitive("mold"))
+    Linker = "mold-link";
+
   if (Linker == "lld-link") {
     for (Arg *A : Args.filtered(options::OPT_vfsoverlay))
       CmdArgs.push_back(

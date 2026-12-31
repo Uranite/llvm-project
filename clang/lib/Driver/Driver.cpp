@@ -3520,10 +3520,12 @@ void Driver::handleArguments(Compilation &C, DerivedArgList &Args,
         !C.getDefaultToolChain().getTriple().isSPIRV())
       Diag(clang::diag::err_drv_emit_llvm_link);
     if (C.getDefaultToolChain().getTriple().isWindowsMSVCEnvironment() &&
-        C.getDefaultToolChain().isUsingLTO(Args) &&
-        !Args.getLastArgValue(options::OPT_fuse_ld_EQ)
-             .starts_with_insensitive("lld"))
-      Diag(clang::diag::err_drv_lto_without_lld);
+        C.getDefaultToolChain().isUsingLTO(Args)) {
+      StringRef FuseLd = Args.getLastArgValue(options::OPT_fuse_ld_EQ);
+      if (!FuseLd.starts_with_insensitive("lld") &&
+          !FuseLd.starts_with_insensitive("mold"))
+        Diag(clang::diag::err_drv_lto_without_lld);
+    }
 
     // If -dumpdir is not specified, give a default prefix derived from the link
     // output filename. For example, `clang -g -gsplit-dwarf a.c -o x` passes

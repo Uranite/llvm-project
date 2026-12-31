@@ -33,6 +33,24 @@
 // VFSOVERLAY: lld-link
 // VFSOVERLAY: "/vfsoverlay:{{.*}}" "{{.*}}.obj"
 
+// RUN: %clang --target=x86_64-pc-windows-msvc -fuse-ld=mold -### %s 2>&1 | FileCheck --check-prefix=MOLD %s
+// RUN: %clang_cl -fuse-ld=mold -### -- %s 2>&1 | FileCheck --check-prefix=MOLD %s
+// RUN: %clang_cl -fuse-ld=mold-link -### -- %s 2>&1 | FileCheck --check-prefix=MOLD %s
+// MOLD: "{{([^"]*[/\\])?}}mold-link{{(\.exe)?}}"
+// MOLD-SAME: "-out:
+// MOLD-NOT: "/vfsoverlay:"
+// MOLD-NOT: "/dwodir:"
+
+// RUN: %clang_cl -fuse-ld=mold --vfsoverlay %t.yaml -### -- %s 2>&1 | FileCheck --check-prefix=MOLD-VFSOVERLAY %s
+// MOLD-VFSOVERLAY: -cc1"
+// MOLD-VFSOVERLAY: "--vfsoverlay"
+// MOLD-VFSOVERLAY: mold-link
+// MOLD-VFSOVERLAY-NOT: "/vfsoverlay:"
+
+// RUN: %clang_cl --target=x86_64-unknown-windows-msvc -fuse-ld=mold -flto -gsplit-dwarf -### -- %s 2>&1 | FileCheck --check-prefix=MOLD-LTO-DWO %s
+// MOLD-LTO-DWO: mold-link
+// MOLD-LTO-DWO-NOT: "/dwodir:"
+
 // RUN: %clang --target=arm64ec-pc-windows-msvc -fuse-ld=link -### %s 2>&1 | FileCheck --check-prefix=ARM64EC %s
 // RUN: %clang_cl --target=arm64ec-pc-windows-msvc -fuse-ld=link -### -- %s 2>&1 | FileCheck --check-prefix=ARM64EC %s
 // RUN: %clang_cl -arm64EC -fuse-ld=link -### -- %s 2>&1 | FileCheck --check-prefix=ARM64EC %s

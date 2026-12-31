@@ -665,6 +665,11 @@
 // RUN: not %clang -### --target=x86_64-windows-msvc -fuse-ld=link -Fe%t.exe -entry:main -flto -- %s 2>&1 | FileCheck -check-prefix=LTO-WITHOUT-LLD %s
 // LTO-WITHOUT-LLD: LTO requires -fuse-ld=lld
 
+// RUN: %clang_cl -### -fuse-ld=mold -Fe%t.exe -entry:main -flto -- %s 2>&1 | FileCheck -check-prefix=LTO-MOLD %s
+// RUN: %clang_cl -### -fuse-ld=mold -Fe%t.exe -entry:main -flto=thin -- %s 2>&1 | FileCheck -check-prefix=LTO-MOLD %s
+// RUN: %clang_cl -### -fuse-ld=mold-link -Fe%t.exe -entry:main -flto -- %s 2>&1 | FileCheck -check-prefix=LTO-MOLD %s
+// LTO-MOLD: mold-link
+
 // RUN: %clang_cl  -### -- %s 2>&1 | FileCheck -check-prefix=NOCFGUARD %s
 // RUN: %clang_cl /guard:cf- -### -- %s 2>&1 | FileCheck -check-prefix=NOCFGUARD %s
 // NOCFGUARD-NOT: -cfguard
