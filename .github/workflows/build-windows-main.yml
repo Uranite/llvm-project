@@ -158,7 +158,7 @@ jobs:
       - name: Run LLVM PGO training
         shell: pwsh
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File './clangbuilds/build-llvm-main.ps1' -SourceDir $env:GITHUB_WORKSPACE -WorkDir 'C:/llvm-main-pgo-work' -Jobs 4 -Targets 'Native;NVPTX' -Phase train -Stage2Dir 'clangbuilds/.build/pgo-state/out-stage2'
+          pwsh -NoProfile -ExecutionPolicy Bypass -File './clangbuilds/build-llvm-main.ps1' -SourceDir $env:GITHUB_WORKSPACE -WorkDir 'C:/llvm-main-pgo-work' -Jobs 4 -Targets 'Native;NVPTX' -Phase train -Stage2Dir 'clangbuilds/.build/pgo-state/out-stage2' -TrainOnly 'dav1d,svtav1'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Upload PGO profile
