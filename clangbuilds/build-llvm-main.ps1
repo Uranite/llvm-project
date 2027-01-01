@@ -209,7 +209,7 @@ function Invoke-CMakeBuild($name, $dir, $extraArgs, $buildTargets, $toolBin = "$
 }
 
 $expectedExes = @('clang', 'clang++', 'lld-link', 'llvm-ar', 'llvm-lib', 'llvm-nm', 'llvm-ranlib', 'llvm-strip', 'llvm-rc', 'llvm-mt', 'llvm-profdata', 'llvm-strings', 'llvm-objcopy', 'llvm-objdump', 'llvm-dlltool', 'llvm-readobj', 'llvm-link', 'opt')
-$finalTools = @('clang', 'lld', 'llvm-ar', 'llvm-lib', 'llvm-nm', 'llvm-ranlib', 'llvm-strip', 'llvm-rc', 'llvm-mt', 'llvm-profdata', 'llvm-strings', 'llvm-objcopy', 'llvm-objdump', 'llvm-dlltool', 'llvm-readobj', 'llvm-link', 'opt', 'llvm-config', 'llvm-tblgen', 'clang-tblgen')
+$finalTools = @('clang', 'lld', 'LTO', 'llvm-ar', 'llvm-lib', 'llvm-nm', 'llvm-ranlib', 'llvm-strip', 'llvm-rc', 'llvm-mt', 'llvm-profdata', 'llvm-strings', 'llvm-objcopy', 'llvm-objdump', 'llvm-dlltool', 'llvm-readobj', 'llvm-link', 'opt', 'llvm-config', 'llvm-tblgen', 'clang-tblgen')
 function Copy-ToolchainExtras($buildDir, $toDir) {
     New-Item -ItemType Directory -Force "${toDir}/bin" | Out-Null
     foreach ($exe in Get-ChildItem "${buildDir}/bin" -Filter '*.exe' -File -ErrorAction Ignore) {
@@ -224,6 +224,7 @@ function Copy-ToolchainExtras($buildDir, $toDir) {
     foreach ($tool in $expectedExes) {
         if (!(Test-Path "${toDir}/bin/$tool.exe")) { throw "stage did not build expected tool: $tool.exe" }
     }
+    if (!(Test-Path "${toDir}/bin/LTO.dll")) { throw "stage did not build expected library: LTO.dll" }
     if ((Test-Path "${buildDir}/lib/clang") -and ($buildDir -ne $toDir)) {
         New-Item -ItemType Directory -Force "${toDir}/lib" | Out-Null
         Copy-Item -Recurse -Force "${buildDir}/lib/clang" "${toDir}/lib/"
