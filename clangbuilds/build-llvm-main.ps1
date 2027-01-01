@@ -161,6 +161,7 @@ function Invoke-CMakeBuild($name, $dir, $extraArgs, $buildTargets, $toolBin = "$
         '-DLLVM_INCLUDE_EXAMPLES=OFF',
         '-DLLVM_INCLUDE_BENCHMARKS=OFF',
         '-DLLVM_INCLUDE_DOCS=OFF',
+        '-DCLANG_ENABLE_CIR=OFF',
         '-DLLVM_ENABLE_LIBXML2=FORCE_ON',
         '-DLLVM_USE_STATIC_LIBXML2=ON',
         "-DLIBXML2_INCLUDE_DIR=${xml2Inst}/include/libxml2",
