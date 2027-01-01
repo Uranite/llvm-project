@@ -192,13 +192,25 @@ function Invoke-CMakeBuild($name, $dir, $extraArgs, $buildTargets, $toolBin = "$
     if (!$hasLD) { $allArgs += "-DCMAKE_EXE_LINKER_FLAGS=-L${PREFIX}/lib -fuse-ld=lld -fms-runtime-lib=static -lbcrypt -Wl,/stack:33554432" }
     $logFile = "${WorkDir}/configure-$name.log"
     & $cmakeExe @allArgs > $logFile 2>&1
-    if ($LASTEXITCODE) { Get-Content $logFile -Tail 40 | ForEach-Object { Write-Host $_ }; throw "[$name] cmake configure failed" }
+    if ($LASTEXITCODE) {
+        $cfgLogOut = "${Root}/artifacts/logs"
+        New-Item -ItemType Directory -Force $cfgLogOut | Out-Null
+        Copy-Item -Force $logFile "$cfgLogOut/configure-$name.log"
+        Get-Content $logFile -Tail 200 | ForEach-Object { Write-Host $_ }
+        throw "[$name] cmake configure failed"
+    }
 
     if ($buildTargets -and $buildTargets.Count) {
         loginf b "[$name] building targets: $($buildTargets -join ' ')"
         $btLog = "${WorkDir}/build-$name.log"
         & $cmakeExe --build $dir --parallel $Jobs --target @buildTargets > $btLog 2>&1
-        if ($LASTEXITCODE) { Get-Content $btLog -Tail 40 | ForEach-Object { Write-Host $_ }; throw "[$name] build failed (see $btLog)" }
+        if ($LASTEXITCODE) {
+            $btLogOut = "${Root}/artifacts/logs"
+            New-Item -ItemType Directory -Force $btLogOut | Out-Null
+            Copy-Item -Force $btLog "$btLogOut/build-$name.log"
+            Get-Content $btLog -Tail 300 | ForEach-Object { Write-Host $_ }
+            throw "[$name] build failed (see $btLog)"
+        }
     }
 }
 

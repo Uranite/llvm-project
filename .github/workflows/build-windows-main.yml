@@ -72,6 +72,14 @@ jobs:
           pwsh -NoProfile -ExecutionPolicy Bypass -File './clangbuilds/build-llvm-main.ps1' -SourceDir $env:GITHUB_WORKSPACE -WorkDir 'C:/llvm-main-pgo-work' -Jobs 4 -Targets 'Native;NVPTX' -Phase stages
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-main-pgo-logs
+          path: clangbuilds/.build/artifacts/logs/*
+          if-no-files-found: ignore
+
       - name: Upload Stage 1 toolchain
         uses: actions/upload-artifact@v7
         with:
