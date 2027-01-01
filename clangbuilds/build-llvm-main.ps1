@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
-$repoRoot = (Split-Path $PSScriptRoot).Replace('\', '/')
+$repoRoot = $PSScriptRoot.Replace('\', '/')
 if (!$Root) { $Root = "${repoRoot}/.build" }
 $Root = $Root.Replace('\', '/').TrimEnd('/')
 if ($Root -match '\s') { throw "Root path must not contain spaces: $Root" }
