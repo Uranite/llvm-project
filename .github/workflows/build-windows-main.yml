@@ -90,77 +90,6 @@ jobs:
           compression-level: 0
           retention-days: 1
 
-      - name: Upload Stage 2 toolchain
-        uses: actions/upload-artifact@v7
-        with:
-          name: llvm-main-pgo-stage2
-          overwrite: true
-          path: clangbuilds/.build/pgo-state/out-stage2
-          compression-level: 0
-          retention-days: 1
-
-  build-train:
-    name: Train LLVM main PGO profile
-    needs: [build-stage]
-    runs-on: windows-latest
-    timeout-minutes: 360
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: |
-            llvm
-            clang
-            lld
-            libunwind
-            compiler-rt
-            libc
-            cmake
-            third-party
-            clangbuilds
-          sparse-checkout-cone-mode: true
-
-      - name: Enable long paths
-        shell: pwsh
-        run: |
-          git config --global core.longpaths true
-          Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -Value 1 -ErrorAction SilentlyContinue
-
-      - name: Free disk space on runner
-        shell: pwsh
-        run: |
-          $before = [math]::Round((Get-PSDrive -Name C).Free / 1GB, 1)
-          $dirs = @(
-            'C:\Android',
-            'C:\Program Files\Android',
-            'C:\Program Files (x86)\Android',
-            'C:\Program Files\dotnet',
-            'C:\Program Files (x86)\dotnet',
-            'C:\hostedtoolcache',
-            'C:\msys64',
-            'C:\Program Files\LLVM',
-            'C:\vcpkg',
-            'C:\SeleniumWebDrivers',
-            'C:\Program Files\Microsoft SDKs\Azure'
-          )
-          foreach ($d in $dirs) {
-            if (Test-Path $d) { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $d }
-          }
-          $after = [math]::Round((Get-PSDrive -Name C).Free / 1GB, 1)
-          Write-Host "C: free space: ${before} GB -> ${after} GB (+$([math]::Round($after - $before, 1)) GB)"
-
-      - name: Download Stage 2 toolchain
-        uses: actions/download-artifact@v8
-        with:
-          name: llvm-main-pgo-stage2
-          path: clangbuilds/.build/pgo-state/out-stage2
-
-      - name: Run LLVM PGO training
-        shell: pwsh
-        run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File './clangbuilds/build-llvm-main.ps1' -SourceDir $env:GITHUB_WORKSPACE -WorkDir 'C:/llvm-main-pgo-work' -Jobs 4 -Targets 'Native;NVPTX' -Phase train -Stage2Dir 'clangbuilds/.build/pgo-state/out-stage2'
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-
       - name: Upload PGO profile
         uses: actions/upload-artifact@v7
         with:
@@ -172,7 +101,7 @@ jobs:
 
   build-final:
     name: Build final LLVM main PGO toolchain
-    needs: [build-train]
+    needs: [build-stage]
     runs-on: windows-latest
     timeout-minutes: 360
     steps:

@@ -240,12 +240,8 @@ function build_rav1e {
     $env:CC_x86_64_pc_windows_msvc = 'clang'
     $env:CXX_x86_64_pc_windows_msvc = 'clang++'
     $env:AR_x86_64_pc_windows_msvc = 'llvm-lib'
-    # rustc's LLVM 23 cannot read LLVM 24 LTO bitcode from libgit2 C objects
-    $rav1eCflags = $env:COMMON_CFLAGS -replace '\s*-flto(?:=\S+)?', ''
-    $env:CFLAGS = $rav1eCflags
-    $env:CXXFLAGS = $rav1eCflags
-    $env:CFLAGS_x86_64_pc_windows_msvc = $rav1eCflags
-    $env:CXXFLAGS_x86_64_pc_windows_msvc = $rav1eCflags
+    $env:CFLAGS_x86_64_pc_windows_msvc = $env:COMMON_CFLAGS
+    $env:CXXFLAGS_x86_64_pc_windows_msvc = $env:COMMON_CFLAGS
     $env:CARGO_REGISTRIES_CRATES_IO_PROTOCOL = 'sparse'
     $env:CARGO_PROFILE_RELEASE_LTO = 'fat'
     $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '1'
