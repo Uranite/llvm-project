@@ -30,6 +30,7 @@ jobs:
             llvm
             clang
             lld
+            libunwind
             compiler-rt
             libc
             cmake
@@ -111,6 +112,7 @@ jobs:
             llvm
             clang
             lld
+            libunwind
             compiler-rt
             libc
             cmake
@@ -181,6 +183,7 @@ jobs:
             llvm
             clang
             lld
+            libunwind
             compiler-rt
             libc
             cmake
